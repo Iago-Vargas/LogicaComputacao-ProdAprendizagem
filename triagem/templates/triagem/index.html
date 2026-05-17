@@ -1,0 +1,150 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DataRecruit AI | Algoritmo de Seleção Inteligente</title>
+    <link rel="stylesheet" href="{% static 'triagem/styles.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <div>
+            <p class="kicker">Lógica para Computação</p>
+            <h1>Algoritmo de Seleção Inteligente</h1>
+        </div>
+        <div class="summary">
+            <span>{{ total_candidatos }}</span>
+            <small>candidatos analisados</small>
+        </div>
+    </header>
+
+    <main>
+        <section class="panel intro">
+            <div>
+                <h2>DataRecruit AI</h2>
+                <p>
+                    Sistema web em Django para processar uma base de candidatos e
+                    exibir quem atende às regras de negócio definidas no produto de aprendizagem.
+                </p>
+            </div>
+            <div class="logic-strip" aria-label="Operadores lógicos utilizados">
+                <span>E</span>
+                <span>OU</span>
+                <span>SE/SENÃO</span>
+            </div>
+        </section>
+
+        <section class="challenge-grid" aria-label="Resultados dos desafios">
+            {% for desafio in desafios %}
+                <article class="panel challenge export-section" id="desafio-{{ desafio.numero }}">
+                    <div class="challenge-header">
+                        <div>
+                            <p class="kicker">Desafio {{ desafio.numero }} · {{ desafio.operador }}</p>
+                            <h2>{{ desafio.titulo }}</h2>
+                        </div>
+                        <div class="header-tools">
+                            <span class="counter">{{ desafio.resultados|length }}</span>
+                            <button
+                                type="button"
+                                class="export-button"
+                                data-export-pdf
+                                data-target="desafio-{{ desafio.numero }}"
+                                data-filename="desafio-{{ desafio.numero }}-candidatos.pdf"
+                            >
+                                Exportar em PDF
+                            </button>
+                        </div>
+                    </div>
+                    <p class="rule">{{ desafio.regra }}</p>
+                    <code>{{ desafio.expressao }}</code>
+
+                    <div class="result-list">
+                        {% for candidato in desafio.resultados %}
+                            <div class="result-row">
+                                <span class="candidate-id">#{{ candidato.id }}</span>
+                                <strong>{{ candidato.nome }}</strong>
+                            </div>
+                        {% empty %}
+                            <p>Nenhum candidato aprovado.</p>
+                        {% endfor %}
+                    </div>
+
+                </article>
+            {% endfor %}
+        </section>
+
+        <section class="panel export-section" id="desafio-4">
+            <div class="section-heading">
+                <div>
+                    <p class="kicker">Desafio 4 · Operação Condicional</p>
+                    <h2>Classificação Salarial</h2>
+                </div>
+                <div class="header-tools">
+                    <code>experiencia &gt; 5 ? SÊNIOR : JÚNIOR</code>
+                    <button
+                        type="button"
+                        class="export-button"
+                        data-export-pdf
+                        data-target="desafio-4"
+                        data-filename="desafio-4-classificacao-salarial.pdf"
+                    >
+                        Exportar em PDF
+                    </button>
+                </div>
+            </div>
+
+            <div class="classification-grid">
+                {% for candidato in classificacoes %}
+                    <div class="classification-row">
+                        <span>{{ candidato.nome }}</span>
+                        <strong class="{% if candidato.categoria == 'SÊNIOR' %}senior{% else %}junior{% endif %}">
+                            {{ candidato.categoria }}
+                        </strong>
+                    </div>
+                {% endfor %}
+            </div>
+
+        </section>
+
+        <section class="panel">
+            <div class="section-heading">
+                <div>
+                    <p class="kicker">Dataset</p>
+                    <h2>Base de Dados Completa</h2>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Idade</th>
+                            <th>Exp</th>
+                            <th>Técnico</th>
+                            <th>Inglês</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for candidato in candidatos %}
+                            <tr>
+                                <td>{{ candidato.id }}</td>
+                                <td>{{ candidato.nome }}</td>
+                                <td>{{ candidato.idade }}</td>
+                                <td>{{ candidato.experiencia }}</td>
+                                <td>{% if candidato.tecnico %}Sim{% else %}Não{% endif %}</td>
+                                <td>{% if candidato.ingles %}Sim{% else %}Não{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="{% static 'triagem/export-pdf.js' %}"></script>
+</body>
+</html>
